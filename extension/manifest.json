@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Veil — YouTube без преград",
+  "short_name": "Veil",
+  "description": "Обход блокировок YouTube: автоматический поиск прокси, проверка видео-пути, пинг и скорость, резервная цепочка.",
+  "version": "5.1.1",
+  "default_locale": "ru",
+  "permissions": [
+    "proxy",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "settings.html",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Veil",
+    "default_icon": {
+      "32": "images/32.png",
+      "48": "images/48.png",
+      "64": "images/64.png",
+      "128": "images/128.png"
+    }
+  },
+  "icons": {
+    "16": "images/16.png",
+    "32": "images/32.png",
+    "48": "images/48.png",
+    "64": "images/64.png",
+    "128": "images/128.png"
+  }
+}

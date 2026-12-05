@@ -1,0 +1,43 @@
+name: Баг-репорт
+description: Что-то не работает или работает не так
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за репорт! Скриншот «Диагностики» из попапа ускоряет разбор в разы.
+  - type: input
+    id: browser
+    attributes:
+      label: Браузер и версия
+      placeholder: Яндекс.Браузер 26.10 / Chrome 154 / Edge 158
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия Veil
+      description: Видна в настройках и на экране диагностики
+      placeholder: 5.1.1
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Что произошло
+      description: Что делали, что ожидали, что получилось
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Диагностика
+      description: Скриншот или текст со страницы «Диагностика»
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверено
+      options:
+        - label: Другие VPN/разблокировщики выключены
+        - label: Перезагружал расширение на странице расширений

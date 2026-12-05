@@ -1,0 +1,10 @@
+{
+  "name": {
+    "message": "Veil — YouTube without limits",
+    "description": "Extension name"
+  },
+  "description": {
+    "message": "Bypass YouTube throttling and blocks: automatic proxy discovery, video-path checks, latency and speed, fallback chain.",
+    "description": "Short description"
+  }
+}

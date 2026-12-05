@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Veil — настройки</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand">
+        <span class="logo">V</span>
+        <div>
+          <h1>Настройки</h1>
+          <p class="sub">Поиск прокси, протоколы и свои домены</p>
+        </div>
+      </div>
+
+      <form class="card" id="form">
+        <h2>Поиск</h2>
+
+        <label class="check">
+          <input type="checkbox" id="autoscan" />
+          <span>Автопоиск в фоне (раз в минуту)</span>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="preferSocks" />
+          <span>Предпочитать SOCKS5 (часто быстрее HTTP)</span>
+        </label>
+
+        <label class="field">
+          <span>Целевой размер пула</span>
+          <select id="poolTarget">
+            <option value="6">6 прокси — экономно</option>
+            <option value="12">12 прокси — баланс</option>
+            <option value="20">20 прокси — максимум резерва</option>
+          </select>
+        </label>
+
+        <h2>Свои прокси</h2>
+        <label class="field">
+          <span>По одному в строке: <code>1.2.3.4:8080</code> или <code>socks5://1.2.3.4:1080</code>. Проверяются первыми.</span>
+          <textarea id="manual" spellcheck="false" placeholder="1.2.3.4:8080&#10;socks5://5.6.7.8:1080"></textarea>
+        </label>
+
+        <h2>Домены</h2>
+        <label class="field">
+          <span>Дополнительно гнать через прокси (по одному в строке)</span>
+          <textarea id="customDomains" spellcheck="false" placeholder="example.com"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Исключить из проксирования</span>
+          <textarea id="blacklist" spellcheck="false" placeholder="music.youtube.com"></textarea>
+        </label>
+
+        <div class="row">
+          <button class="primary" type="submit">Сохранить</button>
+          <button type="button" id="close">Закрыть</button>
+          <span class="saved" id="saved" hidden>Сохранено</span>
+        </div>
+      </form>
+
+      <div class="footer">
+        <span>Veil <span id="ver"></span></span>
+        <a href="help.html">Диагностика</a>
+      </div>
+    </div>
+
+    <script src="settings.js"></script>
+  </body>
+</html>

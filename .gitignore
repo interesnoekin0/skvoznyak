@@ -1,0 +1,19 @@
+# системный мусор
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# архивы и сборки
+*.zip
+*.crx
+*.pem
+dist/
+build/
+
+# редакторы
+.vscode/
+.idea/
+*.swp
+
+# node (на случай скриптов проверки)
+node_modules/
