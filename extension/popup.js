@@ -57,11 +57,11 @@ function msClass(ms) {
 
 function renderPool() {
   if (!pool.length) {
-    poolInfo.textContent = "YouTube без преград · пул пуст";
+    poolInfo.textContent = "обход блокировок YouTube · пул пуст";
     return;
   }
   const best = Math.min(...pool.map((x) => x.ms || 1e9));
-  poolInfo.textContent = `YouTube без преград · ${pool.length} прокси, лучший ${Math.round(best)} мс`;
+  poolInfo.textContent = `${pool.length} прокси · лучший ${Math.round(best)} мс`;
 }
 
 function makeRow({ label, entry, ms, mbps, ok, current, auto, title, onClick }) {

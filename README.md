@@ -2,13 +2,12 @@
 
 <img src="docs/screenshots/popup.png" width="360" alt="Veil">
 
-# Veil
+# Veil: обход блокировок YouTube
 
-**Обход блокировок YouTube без VPN.**
-Расширение для Chromium само находит, проверяет и держит в резерве рабочие прокси.
+**Без VPN.** Расширение для Chromium само находит, проверяет и держит в резерве рабочие прокси.
 
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-4ade80?style=flat-square)](https://developer.chrome.com/docs/extensions/develop/migrate)
-[![Version](https://img.shields.io/badge/version-5.1.1-4ade80?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-5.1.2-4ade80?style=flat-square)](#)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-4ade80?style=flat-square)](#приватность)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8e96a3?style=flat-square)](#установка)
