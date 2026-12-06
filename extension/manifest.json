@@ -3,7 +3,7 @@
   "name": "Veil: обход блокировок YouTube",
   "short_name": "Veil",
   "description": "Обход блокировок YouTube: автоматический поиск прокси, проверка видео-пути, пинг и скорость, резервная цепочка.",
-  "version": "5.1.2",
+  "version": "5.1.3",
   "default_locale": "ru",
   "permissions": [
     "proxy",
