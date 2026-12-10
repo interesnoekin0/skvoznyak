@@ -2,67 +2,98 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <title>Veil — настройки</title>
+    <title>Сквозняк — настройки</title>
     <link rel="stylesheet" href="pages.css" />
   </head>
   <body>
     <div class="wrap">
-      <div class="brand">
-        <span class="logo">V</span>
-        <div>
-          <h1>Настройки</h1>
-          <p class="sub">Поиск прокси, протоколы и свои домены</p>
-        </div>
-      </div>
+      <header class="masthead">
+        <span class="slit" aria-hidden="true"></span>
+        <h1>Настройки</h1>
+      </header>
 
-      <form class="card" id="form">
-        <h2>Поиск</h2>
+      <form id="form">
+        <section class="sec">
+          <h2>Локальный обход DPI</h2>
 
-        <label class="check">
-          <input type="checkbox" id="autoscan" />
-          <span>Автопоиск в фоне (раз в минуту)</span>
-        </label>
+          <label class="check">
+            <input type="checkbox" id="localBypass" />
+            <span>Включён — идёт первым, пул прокси остаётся резервом</span>
+          </label>
 
-        <label class="check">
-          <input type="checkbox" id="preferSocks" />
-          <span>Предпочитать SOCKS5 (часто быстрее HTTP)</span>
-        </label>
+          <label class="field">
+            <span>Порт SOCKS5, на котором слушает ciadpi</span>
+            <input type="number" id="localPort" min="1" max="65535" step="1" value="1080" />
+          </label>
 
-        <label class="field">
-          <span>Целевой размер пула</span>
-          <select id="poolTarget">
-            <option value="6">6 прокси — экономно</option>
-            <option value="12">12 прокси — баланс</option>
-            <option value="20">20 прокси — максимум резерва</option>
-          </select>
-        </label>
+          <div class="row">
+            <button type="button" id="localCheck">Проверить</button>
+            <span class="hint" id="localResult">ещё не проверялся</span>
+          </div>
 
-        <h2>Свои прокси</h2>
-        <label class="field">
-          <span>По одному в строке: <code>1.2.3.4:8080</code> или <code>socks5://1.2.3.4:1080</code>. Проверяются первыми.</span>
-          <textarea id="manual" spellcheck="false" placeholder="1.2.3.4:8080&#10;socks5://5.6.7.8:1080"></textarea>
-        </label>
+          <p class="hint">
+            Запустите <code>ciadpi</code> из
+            <a href="https://github.com/hufrea/byedpi/releases" target="_blank" rel="noreferrer">byedpi</a>
+            на <code>127.0.0.1:1080</code> — готовый запускатор лежит в <code>tools/local-bypass</code>.
+            Сквозняк проверяет его той же двойной пробой, что и прокси: если обход работает, трафик YouTube
+            идёт через него, а пул публичных прокси остаётся страховкой на случай, если провайдер
+            сменит правила.
+          </p>
+        </section>
 
-        <h2>Домены</h2>
-        <label class="field">
-          <span>Дополнительно гнать через прокси (по одному в строке)</span>
-          <textarea id="customDomains" spellcheck="false" placeholder="example.com"></textarea>
-        </label>
+        <section class="sec">
+          <h2>Прокси-пул</h2>
 
-        <label class="field">
-          <span>Исключить из проксирования</span>
-          <textarea id="blacklist" spellcheck="false" placeholder="music.youtube.com"></textarea>
-        </label>
+          <label class="check">
+            <input type="checkbox" id="autoscan" />
+            <span>Автопоиск в фоне (раз в минуту)</span>
+          </label>
 
-        <div class="row">
+          <label class="check">
+            <input type="checkbox" id="preferSocks" />
+            <span>Предпочитать SOCKS5 (часто быстрее HTTP)</span>
+          </label>
+
+          <label class="field">
+            <span>Целевой размер пула</span>
+            <select id="poolTarget">
+              <option value="6">6 прокси — экономно</option>
+              <option value="12">12 прокси — баланс</option>
+              <option value="20">20 прокси — максимум резерва</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="sec">
+          <h2>Свои прокси</h2>
+          <label class="field">
+            <span>По одному в строке: <code>1.2.3.4:8080</code> или <code>socks5://1.2.3.4:1080</code>. Проверяются первыми.</span>
+            <textarea id="manual" spellcheck="false" placeholder="1.2.3.4:8080&#10;socks5://5.6.7.8:1080"></textarea>
+          </label>
+        </section>
+
+        <section class="sec">
+          <h2>Домены</h2>
+          <label class="field">
+            <span>Дополнительно гнать через прокси (по одной в строке)</span>
+            <textarea id="customDomains" spellcheck="false" placeholder="example.com"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Исключить из проксирования</span>
+            <textarea id="blacklist" spellcheck="false" placeholder="music.youtube.com"></textarea>
+          </label>
+        </section>
+
+        <div class="actions">
           <button class="primary" type="submit">Сохранить</button>
           <button type="button" id="close">Закрыть</button>
           <span class="saved" id="saved" hidden>Сохранено</span>
         </div>
       </form>
 
-      <div class="footer">
-        <span>Veil <span id="ver"></span></span>
+      <div class="foot">
+        <span>Сквозняк <span id="ver"></span></span>
         <a href="help.html">Диагностика</a>
       </div>
     </div>

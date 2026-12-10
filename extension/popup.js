@@ -17,6 +17,9 @@ let pool = [];
 let list = [];
 let pinned = null;
 let scanning = null;
+let chain = [];
+let settings = {};
+let localHealth = null;
 
 const PHASE_PILL = {
   off: "Выкл",
@@ -46,16 +49,26 @@ function renderState(state) {
   const details = state && state.details;
   detailsEl.hidden = !details;
   detailsEl.textContent = details || "";
+
+  chain = (state && state.chain) || [];
 }
 
-function msClass(ms) {
-  if (!ms) return "bad";
-  if (ms <= 500) return "good";
-  if (ms <= 900) return "mid";
-  return "bad";
+const localAddr = () => `127.0.0.1:${Number(settings.localPort) || 1080}`;
+const localEnabled = () => settings.localBypass !== false;
+const localActive = () => chain.length > 0 && String(chain[0]) === `socks5://${localAddr()}`;
+
+// Шкала запаса: 8 делений, чем ниже пинг — тем больше заполнено.
+const METER_CELLS = 8;
+function meterCells(ms) {
+  if (!ms) return 0;
+  return Math.max(1, Math.round(METER_CELLS * (1 - Math.min(1, ms / 1000))));
 }
 
 function renderPool() {
+  if (localActive()) {
+    poolInfo.textContent = pool.length ? `локальный обход · ${pool.length} в резерве` : "локальный обход · без резерва";
+    return;
+  }
   if (!pool.length) {
     poolInfo.textContent = "обход блокировок YouTube · пул пуст";
     return;
@@ -64,48 +77,43 @@ function renderPool() {
   poolInfo.textContent = `${pool.length} прокси · лучший ${Math.round(best)} мс`;
 }
 
-function makeRow({ label, entry, ms, mbps, ok, current, auto, title, onClick }) {
+function makeRow({ rank, label, ms, msText, ok, current, active, dim, auto, title, onClick }) {
   const row = document.createElement("div");
-  row.className = "row" + (current ? " current" : "") + (auto ? " auto" : "");
+  row.className =
+    "row" +
+    (current ? " current" : "") +
+    (active ? " active" : "") +
+    (auto ? " auto" : "") +
+    (dim ? " dim" : "") +
+    (ok ? "" : " dead");
   row.tabIndex = 0;
   row.setAttribute("role", "button");
   if (title) row.title = title;
 
-  const tick = document.createElement("span");
-  tick.className = "tick";
-  tick.textContent = current ? "✓" : "";
-  row.appendChild(tick);
+  const rankEl = document.createElement("span");
+  rankEl.className = "rank";
+  rankEl.textContent = rank || "—";
+  row.appendChild(rankEl);
 
   const a = document.createElement("span");
   a.className = "addr";
   a.textContent = label;
   row.appendChild(a);
 
-  const chips = document.createElement("span");
-  chips.className = "chips";
+  const msEl = document.createElement("span");
+  msEl.className = "ms";
+  msEl.textContent = ok ? (ms ? String(Math.round(ms)) : msText || "—") : msText || "нет";
+  row.appendChild(msEl);
 
-  const msChip = document.createElement("span");
-  if (ok && ms) {
-    msChip.className = "chip ms " + msClass(ms);
-    msChip.textContent = `${Math.round(ms)} мс`;
-  } else if (ok) {
-    msChip.className = "chip ms muted";
-    msChip.textContent = "—";
-  } else {
-    msChip.className = "chip ms bad";
-    msChip.textContent = "таймаут";
+  const meter = document.createElement("span");
+  meter.className = "meter";
+  const filled = ok && ms ? meterCells(ms) : 0;
+  for (let i = 0; i < METER_CELLS; i++) {
+    const cell = document.createElement("i");
+    if (i < filled) cell.className = "on";
+    meter.appendChild(cell);
   }
-  chips.appendChild(msChip);
-
-  if (ok && mbps) {
-    const sp = document.createElement("span");
-    sp.className = "chip sp";
-    sp.textContent = `${mbps.toFixed(1)}M`;
-    sp.title = `${mbps.toFixed(1)} Мбит/с`;
-    chips.appendChild(sp);
-  }
-
-  row.appendChild(chips);
+  row.appendChild(meter);
 
   row.addEventListener("click", onClick);
   row.addEventListener("keydown", (e) => {
@@ -122,40 +130,63 @@ function renderList() {
 
   listEl.appendChild(
     makeRow({
+      rank: "—",
       label: "Авто — лучший",
       ok: true,
       ms: pool.length ? pool[0].ms : null,
-      mbps: pool.length ? pool[0].mbps : null,
-      current: !pinned && phase === "on",
+      active: !pinned && phase === "on",
       auto: true,
-      title: "Автоматически выбирать лучший прокси из пула",
+      title: "Автоматически выбирать лучший канал",
       onClick: () => send("auto"),
     })
   );
 
-  for (const item of pool.slice(0, 12)) {
-    const entry = entryOf(item);
+  // Свой канал — такая же строка списка, а не отдельная кнопка: трафик уходит
+  // либо через него, либо через прокси, и выбирать надо в одном месте.
+  if (localEnabled()) {
+    const h = localHealth;
+    const ok = !!(h && h.ok);
     listEl.appendChild(
       makeRow({
-        label: item.addr,
-        entry,
-        ms: item.ms,
-        mbps: item.mbps,
+        rank: "00",
+        label: "Локальный обход",
         ok: true,
-        current: item.addr === currentProxy,
-        title: `${item.proto === "socks5" ? "SOCKS5" : "HTTP"} · ${item.addr}`,
-        onClick: () => send("select", { addr: entry }),
+        ms: ok ? h.ms : null,
+        msText: ok ? null : h ? "нет" : "—",
+        dim: !ok,
+        current: localActive(),
+        title: ok
+          ? `${localAddr()} · ваш канал, видео ${Math.round(h.vms)} мс`
+          : h && h.error
+            ? `ciadpi на ${localAddr()}: ${h.error}`
+            : `Проверить ciadpi на ${localAddr()}`,
+        onClick: () => send(phase === "on" ? "auto" : "enable"),
       })
     );
   }
+
+  pool.slice(0, 12).forEach((item, i) => {
+    const entry = entryOf(item);
+    listEl.appendChild(
+      makeRow({
+        rank: String(i + 1).padStart(2, "0"),
+        label: item.addr,
+        ms: item.ms,
+        ok: true,
+        current: item.addr === currentProxy,
+        title: `${item.proto === "socks5" ? "SOCKS5" : "HTTP"} · ${item.addr} · ${Math.round(item.vms || item.ms || 0)} мс видео`,
+        onClick: () => send("select", { addr: entry }),
+      })
+    );
+  });
 
   const failed = list.filter((x) => !x.ok).slice(0, 5);
   for (const item of failed) {
     const entry = entryOf(item);
     listEl.appendChild(
       makeRow({
+        rank: "—",
         label: item.addr,
-        entry,
         ok: false,
         title: `${item.proto === "socks5" ? "SOCKS5" : "HTTP"} · ${item.addr}`,
         onClick: () => send("select", { addr: entry }),
@@ -189,12 +220,16 @@ async function load() {
     "u_pinned",
     "u_scan",
     "u_autoscan",
+    "u_settings",
+    "u_local",
   ]);
   renderState(data.u_state || { phase: "off", message: "Выключено" });
   pool = Array.isArray(data.u_pool) ? data.u_pool : [];
   list = Array.isArray(data.u_list) ? data.u_list : [];
   pinned = data.u_pinned || null;
   scanning = data.u_scan || null;
+  settings = data.u_settings || {};
+  localHealth = data.u_local || null;
   autoscanEl.checked = data.u_autoscan !== false;
   renderPool();
   renderList();
@@ -240,6 +275,14 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.u_scan) {
     scanning = changes.u_scan.newValue || null;
     renderScan();
+  }
+  if (changes.u_settings) {
+    settings = changes.u_settings.newValue || {};
+    renderList();
+  }
+  if (changes.u_local) {
+    localHealth = changes.u_local.newValue || null;
+    renderList();
   }
 });
 

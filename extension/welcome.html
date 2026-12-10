@@ -2,68 +2,77 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <title>Veil — первый запуск</title>
+    <title>Сквозняк — первый запуск</title>
     <link rel="stylesheet" href="pages.css" />
   </head>
   <body>
     <div class="wrap">
-      <div class="brand">
-        <span class="logo">V</span>
-        <div>
-          <h1>Veil</h1>
-          <p class="sub">обход блокировок YouTube</p>
-        </div>
-      </div>
+      <header class="masthead">
+        <span class="slit" aria-hidden="true"></span>
+        <h1>Сквозняк</h1>
+      </header>
 
-      <div class="card">
+      <p class="lead">
+        Обход блокировок YouTube: свой канал впереди, пул проверенных прокси — в резерве.
+      </p>
+
+      <section class="sec">
         <h2>Как это работает</h2>
         <ul>
           <li>
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-3.5-3.5"></path>
+              <path d="M9 4v16"></path>
+              <path d="M15 4v16"></path>
             </svg>
-            <span><b>Veil сам ищет прокси.</b> Каждую минуту проверяет новые из 15 открытых списков и складывает рабочие в пул — ничего добавлять руками не нужно.</span>
+            <span><b>Свой обход впереди.</b> Если рядом запущен <code>ciadpi</code>, Сквозняк проверяет его первым и пускает трафик через него: полная скорость, ваш IP, без чужих прокси.</span>
           </li>
           <li>
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 6.5 12 19l8-12.5"></path>
+              <circle cx="12" cy="12" r="7"></circle>
+              <path d="M12 2v4"></path>
+              <path d="M12 18v4"></path>
+              <path d="M2 12h4"></path>
+              <path d="M18 12h4"></path>
             </svg>
-            <span><b>Проверяет и сайт, и видео.</b> Прокси попадает в работу, только если через него открывается YouTube и его видео-CDN.</span>
+            <span><b>Проверяет и сайт, и видео.</b> Канал попадает в работу, только если через него открывается и YouTube, и его видео-CDN.</span>
           </li>
           <li>
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 12h4l2-6 3 12 2-6h7"></path>
+              <path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"></path>
+              <path d="m4 12 8 4.5 8-4.5"></path>
             </svg>
-            <span><b>Держит резерв.</b> Трафик идёт по цепочке из трёх прокси: если один умер, браузер сам перейдёт к следующему.</span>
+            <span><b>Пул — страховка.</b> Если обхода нет или он перестал пробивать, трафик уходит в цепочку проверенных прокси — браузер сам перейдёт к следующему.</span>
           </li>
         </ul>
-      </div>
+      </section>
 
-      <div class="card">
+      <section class="sec">
         <h2>Что сделать сейчас</h2>
         <ul>
           <li>
             <span>1. Выключите другие VPN и разблокировщики YouTube — прокси-настройки может держать только одно расширение.</span>
           </li>
           <li>
-            <span>2. Нажмите на иконку Veil на панели и выберите «Разблокировать».</span>
+            <span>2. Нажмите на иконку «Сквозняк» на панели и выберите «Разблокировать».</span>
           </li>
           <li>
-            <span>3. Первый поиск может занять до минуты: живых бесплатных прокси не всегда много.</span>
+            <span>3. Для полной скорости поднимите локальный обход из <code>tools/local-bypass</code> и нажмите «Проверить» в настройках.</span>
           </li>
         </ul>
+
         <div class="row">
           <button class="primary" id="open">Открыть настройки</button>
           <button id="close">Понятно, закрыть</button>
         </div>
-        <p class="hint">
-          Прокси видят ваш трафик. Не входите в аккаунт Google, пока включён прокси, если не доверяете оператору прокси.
-        </p>
-      </div>
 
-      <div class="footer">
-        <span>Veil <span id="ver"></span></span>
+        <p class="hint">
+          Публичный прокси видит ваш трафик. С локальным обходом он остаётся у вас: не входите в аккаунт
+          Google через чужой прокси, если не доверяете его оператору.
+        </p>
+      </section>
+
+      <div class="foot">
+        <span>Сквозняк <span id="ver"></span></span>
         <a href="help.html">Диагностика</a>
       </div>
     </div>

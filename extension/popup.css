@@ -1,59 +1,51 @@
+/*
+ * Сквозняк — попап. Четвёртая система: табло.
+ *
+ * Ни карточек, ни пилюль, ни переключателей-ползунков, ни плитки-логотипа.
+ * Сверху — наборная шапка с прорезью и инверсная строка состояния, в середине —
+ * таблица каналов во всю ширину, снизу — панель действий. Действие внизу,
+ * состояние сверху: попап читается как прибор, а не как карточка приложения.
+ */
+
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #0b0d10;
-  --bg-glow: rgba(74, 222, 128, 0.10);
-  --panel: #12151b;
-  --panel-2: #171b22;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.14);
-  --text: #eef1f6;
-  --text-dim: #dfe5ee;
-  --muted: #8e96a3;
-  --faint: #6f7885;
+  --paper: #efebe1;
+  --panel: #f8f5ed;
+  --ink: #111110;
+  --ink-2: #2e2b26;
+  --muted: #6b6558;
+  --faint: #8f8878;
 
-  --accent: #4ade80;
-  --accent-ink: #06210f;
-  --accent-soft: rgba(34, 197, 94, 0.12);
-  --accent-line: rgba(74, 222, 128, 0.35);
-  --accent-text: #9be7bd;
+  --line: rgba(17, 17, 16, 0.22);
+  --line-2: rgba(17, 17, 16, 0.55);
 
-  --warn: #fbbf24;
-  --bad: #f87171;
-  --bad-soft: rgba(248, 113, 113, 0.12);
-  --bad-line: rgba(248, 113, 113, 0.25);
+  --accent: #e23e0c;
+  --accent-2: #f2c200;
+  --accent-soft: rgba(226, 62, 12, 0.1);
+  --bad: #b02012;
 
-  --shadow: 0 8px 22px rgba(52, 211, 116, 0.28);
-  --radius: 14px;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    color-scheme: light;
+    color-scheme: dark;
 
-    --bg: #f4f6fa;
-    --bg-glow: rgba(22, 163, 74, 0.10);
-    --panel: #ffffff;
-    --panel-2: #ffffff;
-    --line: rgba(15, 23, 42, 0.08);
-    --line-strong: rgba(15, 23, 42, 0.16);
-    --text: #0f172a;
-    --text-dim: #1e293b;
-    --muted: #4b5563;
-    --faint: #6b7280;
+    --paper: #0f0f0e;
+    --panel: #171614;
+    --ink: #f4efe3;
+    --ink-2: #ddd6c7;
+    --muted: #a29a88;
+    --faint: #7d7563;
 
-    --accent: #16a34a;
-    --accent-ink: #ffffff;
-    --accent-soft: rgba(22, 163, 74, 0.10);
-    --accent-line: rgba(22, 163, 74, 0.35);
-    --accent-text: #15803d;
+    --line: rgba(244, 239, 227, 0.22);
+    --line-2: rgba(244, 239, 227, 0.55);
 
-    --warn: #b45309;
-    --bad: #dc2626;
-    --bad-soft: rgba(220, 38, 38, 0.08);
-    --bad-line: rgba(220, 38, 38, 0.22);
-
-    --shadow: 0 8px 20px rgba(22, 163, 74, 0.20);
+    --accent: #ff5a1f;
+    --accent-2: #ffd400;
+    --accent-soft: rgba(255, 90, 31, 0.14);
+    --bad: #ff7a6a;
   }
 }
 
@@ -66,137 +58,347 @@
 html,
 body {
   width: 352px;
-  background: var(--bg);
+  background: var(--paper);
 }
 
 body {
-  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  color: var(--text);
-  font: 13px/1.45 "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
-  background-image: radial-gradient(120% 70% at 50% -20%, var(--bg-glow), transparent 62%);
+  color: var(--ink);
+  font: 13px/1.4 "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* ------------------------------------------------------------- шапка --- */
 
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.brand {
+/* Никакой плитки: прорезь и наборное имя. */
+.masthead {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  padding: 13px 14px 11px;
 }
 
-.logo {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  color: #05230f;
-  background: linear-gradient(145deg, #6ee7a0, #16a34a);
-  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.brand-text {
-  min-width: 0;
+.slit {
+  width: 7px;
+  height: 24px;
+  flex: 0 0 7px;
+  background: var(--accent);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
 }
 
 h1 {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------- строка состояния --- */
+
+.statebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+#pilltext {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#pilltext::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+body[data-phase="on"] #pilltext::before {
+  background: var(--accent);
+  opacity: 1;
 }
 
 #poolinfo {
-  font-size: 11.5px;
-  color: var(--muted);
+  margin-left: auto;
+  min-width: 0;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
+body[data-phase="probing"] .statebar {
+  background: var(--accent-2);
+  color: var(--ink);
+}
+
+body[data-phase="error"] .statebar,
+body[data-phase="blocked"] .statebar {
+  background: var(--bad);
+  color: var(--paper);
+}
+
+/* ---------------------------------------------------------- сообщения --- */
+
+.status {
+  display: none;
+  padding: 10px 14px 0;
   font-size: 11px;
-  font-weight: 650;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+body[data-phase="probing"] .status,
+body[data-phase="error"] .status,
+body[data-phase="blocked"] .status {
+  display: block;
+}
+
+body[data-phase="error"] .status,
+body[data-phase="blocked"] .status {
+  color: var(--bad);
+}
+
+.details {
+  margin: 8px 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--paper);
+  max-height: 72px;
+  overflow: auto;
+  white-space: pre-wrap;
+  padding: 8px 9px;
+  background: var(--ink);
+}
+
+.scaninfo {
+  padding: 8px 14px 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
   color: var(--muted);
-  background: var(--panel);
-  flex: 0 0 auto;
 }
 
-.pill i {
+/* ------------------------------------------------------ таблица каналов --- */
+
+.thead {
+  display: grid;
+  grid-template-columns: 22px 1fr 44px 50px;
+  gap: 8px;
+  padding: 10px 14px 5px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.thead span:nth-child(3) {
+  text-align: right;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: 238px;
+  overflow-y: auto;
+}
+
+.list::-webkit-scrollbar {
   width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--faint);
 }
 
-body[data-phase="on"] .pill {
-  color: var(--accent-text);
-  border-color: var(--accent-line);
+.list::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 22px 1fr 44px 50px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row:hover {
   background: var(--accent-soft);
 }
 
-body[data-phase="on"] .pill i {
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.row .rank {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--faint);
+}
+
+.row .addr {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .ms {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.row .meter {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.row .meter i {
+  width: 4px;
+  height: 9px;
+  background: var(--line);
+}
+
+.row .meter i.on {
+  background: var(--ink-2);
+}
+
+.row.auto .addr {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* текущий канал — инверсия, а не подсветка */
+.row.current {
   background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
+  color: var(--paper);
 }
 
-body[data-phase="error"] .pill,
-body[data-phase="blocked"] .pill {
-  color: var(--bad);
-  border-color: var(--bad-line);
-  background: var(--bad-soft);
+.row.current .rank,
+.row.current .addr,
+.row.current .ms {
+  color: var(--paper);
 }
 
-body[data-phase="error"] .pill i,
-body[data-phase="blocked"] .pill i {
-  background: var(--bad);
+.row.current .meter i {
+  background: rgba(255, 255, 255, 0.3);
 }
 
-/* ------------------------------------------------------------ кнопка --- */
+.row.current .meter i.on {
+  background: var(--paper);
+}
+
+/* канал не запущен — строка приглушена, но не зачёркнута */
+.row.dim .addr,
+.row.dim .ms {
+  color: var(--faint);
+}
+
+/* авторежим включён, но текущий канал — не из этой строки */
+.row.active {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.row.dead .addr {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.row.dead .ms {
+  color: var(--faint);
+}
+
+.row.dead .meter i {
+  background: transparent;
+}
+
+.empty {
+  margin: 12px 14px;
+  padding: 14px 8px;
+  text-align: center;
+  color: var(--faint);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 2px dashed var(--line);
+}
+
+/* ------------------------------------------------------ панель действий --- */
+
+.bar {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 14px 12px;
+  border-top: 2px solid var(--ink);
+}
 
 .primary {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   width: 100%;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 12px;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   font: inherit;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--accent-ink);
-  background: linear-gradient(180deg, #6ee7a0, #2fc06a);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  box-shadow: 4px 4px 0 var(--accent);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.primary .ic {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
 }
 
 .primary:hover {
-  filter: brightness(1.06);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--accent);
 }
 
 .primary:active {
-  transform: translateY(1px);
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--accent);
 }
 
 .primary:focus-visible {
@@ -205,16 +407,14 @@ body[data-phase="blocked"] .pill i {
 }
 
 body[data-phase="on"] .primary {
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  box-shadow: none;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 body[data-phase="probing"] .primary,
 body.busy .primary {
   pointer-events: none;
-  filter: saturate(0.55) brightness(0.95);
+  opacity: 0.5;
 }
 
 body[data-phase="probing"] .primary .ic,
@@ -228,311 +428,51 @@ body.busy .primary .ic {
   }
 }
 
-/* ------------------------------------------------------------ статус --- */
-
-.status {
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--muted);
-  min-height: 18px;
-  word-break: break-word;
-  padding: 0 2px;
-}
-
-body[data-phase="on"] .status {
-  color: var(--accent-text);
-}
-
-body[data-phase="error"] .status,
-body[data-phase="blocked"] .status {
-  color: var(--bad);
-}
-
-.details {
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--faint);
-  max-height: 72px;
-  overflow: auto;
-  white-space: pre-wrap;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-
-/* ---------------------------------------------------------- карточка --- */
-
-.card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2px;
-}
-
-.card-head h2 {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 11.5px;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.ghost:hover {
-  background: var(--panel-2);
-  border-color: var(--accent-line);
-}
-
-.ghost:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.scaninfo {
-  font-size: 11.5px;
-  color: var(--muted);
-  padding: 0 2px;
-}
-
-/* ------------------------------------------------------------ список --- */
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 208px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
-
-.list::-webkit-scrollbar {
-  width: 8px;
-}
-
-.list::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 8px;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
-}
-
-.row:hover {
-  background: var(--accent-soft);
-}
-
-.row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.row.current {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-}
-
-.row .tick {
-  width: 12px;
-  flex: 0 0 12px;
-  color: var(--accent);
-  font-size: 12px;
-  line-height: 1;
-}
-
-.row .addr {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
-  font-size: 11.5px;
-  color: var(--text-dim);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.row.auto .addr {
-  font-family: inherit;
-  font-size: 12px;
-  color: var(--text);
-}
-
-.chips {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex: 0 0 auto;
-}
-
-.chip {
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  border: 1px solid transparent;
-  white-space: nowrap;
-}
-
-.chip.ms.good {
-  color: #15803d;
-  background: rgba(34, 197, 94, 0.14);
-  border-color: rgba(34, 197, 94, 0.30);
-}
-
-.chip.ms.mid {
-  color: #a16207;
-  background: rgba(234, 179, 8, 0.14);
-  border-color: rgba(234, 179, 8, 0.30);
-}
-
-.chip.ms.bad {
-  color: #b91c1c;
-  background: var(--bad-soft);
-  border-color: var(--bad-line);
-}
-
-.chip.ms.muted {
-  color: var(--faint);
-  background: transparent;
-  border-color: var(--line-strong);
-}
-
-.chip.sp {
-  color: #1d4ed8;
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.25);
-}
-
-@media (prefers-color-scheme: dark) {
-  .chip.ms.good {
-    color: #8ef0b4;
-  }
-  .chip.ms.mid {
-    color: #fcd34d;
-  }
-  .chip.ms.bad {
-    color: #fca5a5;
-  }
-  .chip.sp {
-    color: #93c5fd;
-  }
-}
-
-.empty {
-  padding: 14px 8px;
-  text-align: center;
-  color: var(--faint);
-  font-size: 12px;
-}
-
-/* ------------------------------------------------------------ подвал --- */
-
-.foot {
+.barrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 2px;
 }
 
-.switch {
+/* переключатель — квадрат, а не ползунок */
+.check {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   cursor: pointer;
   user-select: none;
 }
 
-.switch input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.track {
-  width: 34px;
-  height: 19px;
-  border-radius: 999px;
-  background: var(--line-strong);
-  border: 1px solid var(--line-strong);
-  position: relative;
-  transition: background 0.18s ease, border-color 0.18s ease;
-}
-
-.thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
+.check input {
+  appearance: none;
+  -webkit-appearance: none;
   width: 13px;
   height: 13px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.18s ease, background 0.18s ease;
+  border: 2px solid var(--ink);
+  background: transparent;
+  cursor: pointer;
 }
 
-.switch input:checked + .track {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-}
-
-.switch input:checked + .track .thumb {
-  transform: translateX(15px);
+.check input:checked {
   background: var(--accent);
+  border-color: var(--ink);
 }
 
-.switch input:focus-visible + .track {
+.check input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.switch-text {
-  font-size: 11.5px;
+.check span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.ver {
-  font-size: 11px;
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.foot-links {
+.links {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -543,46 +483,24 @@ body[data-phase="blocked"] .status {
   background: none;
   padding: 0;
   font: inherit;
-  font-size: 11px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.15s ease;
 }
 
 .link:hover {
   color: var(--accent);
-  text-decoration: underline;
+}
+
+.link:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 3px;
-}
-
-/* ------------------------------------------------- светлая тема, акценты --- */
-
-@media (prefers-color-scheme: light) {
-  .primary {
-    color: #ffffff;
-    background: linear-gradient(180deg, #22c55e, #15803d);
-    box-shadow: 0 8px 20px rgba(21, 128, 61, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-
-  body[data-phase="on"] .primary {
-    color: var(--accent-text);
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-line);
-    box-shadow: none;
-  }
-
-  .logo {
-    color: #ffffff;
-    background: linear-gradient(145deg, #22c55e, #15803d);
-  }
-
-  body {
-    background-image: none;
-    background: var(--bg);
-  }
 }

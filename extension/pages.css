@@ -1,38 +1,50 @@
+/*
+ * Сквозняк — настройки, первый запуск, диагностика. Система «документ».
+ *
+ * Никаких карточек: страница — это сплошной документ с толстыми линейками,
+ * номер раздела живёт в левом поле крупной контурной цифрой, поля ввода
+ * выровнены по сетке. Так страница читается как бланк, а не как форма в рамке.
+ */
+
 :root {
-  color-scheme: dark;
-  --bg: #0b0d10;
-  --panel: #12151b;
-  --panel-2: #171b22;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #eef1f6;
-  --muted: #8e96a3;
-  --faint: #6f7885;
-  --accent: #4ade80;
-  --accent-line: rgba(74, 222, 128, 0.35);
-  --accent-soft: rgba(34, 197, 94, 0.12);
-  --bad: #f87171;
-  --bad-soft: rgba(248, 113, 113, 0.12);
-  --bad-line: rgba(248, 113, 113, 0.25);
+  color-scheme: light;
+
+  --paper: #efebe1;
+  --panel: #f8f5ed;
+  --ink: #111110;
+  --ink-2: #2e2b26;
+  --muted: #6b6558;
+  --faint: #8f8878;
+
+  --line: rgba(17, 17, 16, 0.22);
+  --line-2: rgba(17, 17, 16, 0.55);
+
+  --accent: #e23e0c;
+  --accent-2: #f2c200;
+  --accent-soft: rgba(226, 62, 12, 0.1);
+  --bad: #b02012;
+
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    color-scheme: light;
-    --bg: #f4f6fa;
-    --panel: #ffffff;
-    --panel-2: #ffffff;
-    --line: rgba(15, 23, 42, 0.08);
-    --line-strong: rgba(15, 23, 42, 0.16);
-    --text: #0f172a;
-    --muted: #4b5563;
-    --faint: #6b7280;
-    --accent: #16a34a;
-    --accent-line: rgba(22, 163, 74, 0.35);
-    --accent-soft: rgba(22, 163, 74, 0.10);
-    --bad: #dc2626;
-    --bad-soft: rgba(220, 38, 38, 0.08);
-    --bad-line: rgba(220, 38, 38, 0.22);
+    color-scheme: dark;
+
+    --paper: #0f0f0e;
+    --panel: #171614;
+    --ink: #f4efe3;
+    --ink-2: #ddd6c7;
+    --muted: #a29a88;
+    --faint: #7d7563;
+
+    --line: rgba(244, 239, 227, 0.22);
+    --line-2: rgba(244, 239, 227, 0.55);
+
+    --accent: #ff5a1f;
+    --accent-2: #ffd400;
+    --accent-soft: rgba(255, 90, 31, 0.14);
+    --bad: #ff7a6a;
   }
 }
 
@@ -44,175 +56,234 @@
 
 body {
   min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
   font: 14px/1.55 "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
   display: flex;
   justify-content: center;
-  padding: 40px 20px;
-  background-image: radial-gradient(90% 55% at 50% -10%, var(--accent-soft), transparent 65%);
+  padding: 40px 24px;
+  counter-reset: sec;
+  -webkit-font-smoothing: antialiased;
 }
 
 .wrap {
   width: 100%;
-  max-width: 640px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  max-width: 720px;
 }
 
-.brand {
+/* ------------------------------------------------------------- шапка --- */
+
+.masthead {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 3px solid var(--ink);
 }
 
-.logo {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  color: #05230f;
-  background: linear-gradient(145deg, #6ee7a0, #16a34a);
-  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
-  font-weight: 800;
+.slit {
+  width: 9px;
+  height: 30px;
+  flex: 0 0 9px;
+  background: var(--accent);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
 }
 
 h1 {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
-.sub {
+.lead {
+  padding: 16px 0 4px;
+  max-width: 54ch;
+  font-size: 13.5px;
   color: var(--muted);
-  font-size: 13px;
 }
 
-.card {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
-  padding: 18px;
+/* ----------------------------------------------------------- разделы --- */
+
+.sec {
+  counter-increment: sec;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  padding: 20px 0 22px 72px;
+  border-top: 2px solid var(--ink);
 }
 
-h2 {
-  font-size: 11px;
-  letter-spacing: 0.09em;
+.sec:first-of-type {
+  border-top: 0;
+}
+
+.sec h2 {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 700;
+  color: var(--ink);
+}
+
+.sec h2::before {
+  content: counter(sec, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 18px;
+  font-family: var(--mono);
+  font-size: 36px;
+  line-height: 0.8;
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent);
 }
 
 p {
-  color: var(--text);
+  color: var(--ink-2);
 }
 
 ul {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 li {
   display: flex;
-  gap: 10px;
-  color: var(--text);
+  gap: 12px;
+  color: var(--ink-2);
 }
 
 li b {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .ico {
   flex: 0 0 20px;
   width: 20px;
   height: 20px;
+  margin-top: 1px;
   color: var(--accent);
 }
 
+/* -------------------------------------------------------- таблица kv --- */
+
 .kv {
   display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 6px 12px;
+  grid-template-columns: 230px 1fr;
   font-size: 13px;
+}
+
+.kv span {
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.kv span:nth-last-child(-n + 2) {
+  border-bottom: 0;
 }
 
 .kv span:nth-child(odd) {
   color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: 10px;
 }
 
 .kv span:nth-child(even) {
-  font-family: "Cascadia Mono", Consolas, monospace;
-  font-size: 12.5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-2);
   word-break: break-word;
 }
 
 .ok {
-  color: var(--accent);
+  color: var(--accent) !important;
 }
 
 .bad {
-  color: var(--bad);
+  color: var(--bad) !important;
 }
+
+/* ------------------------------------------------------------- кнопки --- */
 
 .row {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 button {
   font: inherit;
-  font-weight: 650;
-  font-size: 13.5px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--line-strong);
+  font-weight: 800;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 10px 14px 9px;
+  border: 2px solid var(--ink);
   background: transparent;
-  color: var(--text);
+  color: var(--ink);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition: background 0.1s ease, color 0.1s ease, transform 0.08s ease, box-shadow 0.08s ease;
 }
 
 button:hover {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 button.primary {
-  border: 0;
-  color: #06210f;
-  background: linear-gradient(180deg, #6ee7a0, #2fc06a);
-  box-shadow: 0 8px 20px rgba(52, 211, 116, 0.25);
+  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 button.primary:hover {
-  filter: brightness(1.05);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink);
 }
 
-@media (prefers-color-scheme: light) {
-  button.primary {
-    color: #fff;
-    background: linear-gradient(180deg, #22c55e, #15803d);
-  }
+button.primary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+}
+
+/* -------------------------------------------------------------- поля --- */
 
 label.field {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
 }
 
 label.field > span {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
-  font-size: 12px;
 }
 
 input[type="text"],
@@ -220,84 +291,129 @@ input[type="number"],
 select,
 textarea {
   font: inherit;
-  font-size: 13px;
-  color: var(--text);
-  background: var(--panel-2);
-  border: 1px solid var(--line-strong);
-  border-radius: 9px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
   padding: 9px 10px;
   width: 100%;
 }
 
 textarea {
-  min-height: 84px;
+  min-height: 96px;
   resize: vertical;
-  font-family: "Cascadia Mono", Consolas, monospace;
-  font-size: 12.5px;
+  line-height: 1.55;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--accent-line);
-  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .check {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: 13px;
+  color: var(--ink-2);
   cursor: pointer;
 }
 
 .check input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--ink);
+  background: transparent;
+  cursor: pointer;
 }
+
+.check input:checked {
+  background: var(--accent);
+  border-color: var(--ink);
+}
+
+.check input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hint {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 4px;
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- журнал --- */
 
 .log {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-family: "Cascadia Mono", Consolas, monospace;
-  font-size: 12px;
-  color: var(--muted);
-  max-height: 200px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  max-height: 230px;
   overflow: auto;
 }
 
 .log div {
-  padding: 4px 6px;
-  border-radius: 6px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 3px solid var(--accent);
 }
 
-.hint {
-  font-size: 12.5px;
-  color: var(--faint);
+.log div:last-child {
+  border-bottom: 0;
 }
 
-.footer {
+/* ------------------------------------------------------------- подвал --- */
+
+.foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--faint);
-  font-size: 12px;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 a {
   color: var(--accent);
   text-decoration: none;
+  border-bottom: 2px solid var(--accent);
 }
 
 a:hover {
-  text-decoration: underline;
+  background: var(--accent);
+  color: var(--paper);
 }
 
 .saved {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--accent);
-  font-size: 12.5px;
 }

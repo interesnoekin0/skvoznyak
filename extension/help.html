@@ -2,25 +2,22 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <title>Veil — диагностика</title>
+    <title>Сквозняк — диагностика</title>
     <link rel="stylesheet" href="pages.css" />
   </head>
   <body>
     <div class="wrap">
-      <div class="brand">
-        <span class="logo">V</span>
-        <div>
-          <h1>Диагностика</h1>
-          <p class="sub">Что происходит с прокси и почему YouTube может не работать</p>
-        </div>
-      </div>
+      <header class="masthead">
+        <span class="slit" aria-hidden="true"></span>
+        <h1>Диагностика</h1>
+      </header>
 
-      <div class="card">
+      <section class="sec">
         <h2>Состояние</h2>
         <div class="kv" id="state"></div>
-      </div>
+      </section>
 
-      <div class="card">
+      <section class="sec">
         <h2>Проверки</h2>
         <div class="kv" id="checks"></div>
         <div class="row">
@@ -28,15 +25,15 @@
           <button id="reset">Сбросить пул и состояние</button>
           <button id="settings">Настройки</button>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
+      <section class="sec">
         <h2>Журнал</h2>
         <div class="log" id="log"></div>
-      </div>
+      </section>
 
-      <div class="footer">
-        <span>Veil <span id="ver"></span></span>
+      <div class="foot">
+        <span>Сквозняк <span id="ver"></span></span>
         <a href="welcome.html">О расширении</a>
       </div>
     </div>

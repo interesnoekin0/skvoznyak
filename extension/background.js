@@ -1,7 +1,9 @@
 /*
- * Veil — обход блокировок YouTube. Сборка 5.0.0
+ * Сквозняк — обход блокировок YouTube. Сборка 6.0.0
  *
  * Ядро:
+ *  - локальный обход DPI (ciadpi/byedpi на 127.0.0.1:1080) — свой канал:
+ *    проверяется той же двойной пробой и идёт первым, пул остаётся резервом;
  *  - двойная проба: сайт (m.youtube.com/robots.txt) И видео-CDN
  *    (redirector.googlevideo.com/report_mapping) — прокси без видео-пути не берём;
  *  - скоринг: вес задержки (сайт 40% / видео 60%), счётчик провалов, экспоненциальный
@@ -74,6 +76,7 @@ const WANT_KEY = "u_want";
 const CAND_KEY = "u_cand";
 const SETTINGS_KEY = "u_settings";
 const DIAG_KEY = "u_diag";
+const LOCAL_KEY = "u_local";
 
 const POOL_MAX = 60;
 const POOL_TTL_MS = 12 * 3600 * 1000;
@@ -88,6 +91,13 @@ const VIDEO_TIMEOUT_MS = 2200;
 const SPEED_TIMEOUT_MS = 6000;
 const GOOD_SCORE = 900;
 const OK_SCORE = 1600;
+
+// Локальный обход DPI: ciadpi (byedpi) слушает SOCKS5 на 127.0.0.1:1080.
+// 90 секунд кеша хватает вотчдогу: он ходит раз в минуту и не должен долбить
+// мёртвый порт на каждом тике.
+const LOCAL_PORT = 1080;
+const LOCAL_HOST = "127.0.0.1";
+const LOCAL_TTL_MS = 90 * 1000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -124,13 +134,17 @@ function updateBadge(state) {
   try {
     if (!state || state.phase !== "on") {
       chrome.action.setBadgeText({ text: "" });
-      chrome.action.setTitle({ title: "Veil — выключено" });
+      chrome.action.setTitle({ title: "Сквозняк — выключено" });
       return;
     }
     const n = (state.chain && state.chain.length) || 1;
     chrome.action.setBadgeText({ text: "ON" });
     chrome.action.setBadgeBackgroundColor({ color: "#1f9d55" });
-    chrome.action.setTitle({ title: `Veil — включено (${n} прокси в цепочке)` });
+    if (state.source === "local") {
+      chrome.action.setTitle({ title: `Сквозняк — локальный обход${n > 1 ? ` + ${n - 1} в резерве` : ""}` });
+      return;
+    }
+    chrome.action.setTitle({ title: `Сквозняк — включено (${n} прокси в цепочке)` });
   } catch {
     /* бейдж не критичен */
   }
@@ -154,6 +168,8 @@ const DEFAULT_SETTINGS = {
   preferSocks: false,
   customDomains: [],
   blacklist: [],
+  localBypass: true,
+  localPort: LOCAL_PORT,
 };
 
 async function getSettings() {
@@ -166,6 +182,79 @@ function targetDomains(settings) {
   const blocked = (settings.blacklist || []).filter((d) => /^[a-z0-9.-]+$/i.test(d));
   const all = [...BASE_DOMAINS, ...extra].filter((d) => !blocked.includes(d));
   return [...new Set(all)];
+}
+
+/* ------------------------------------------------------- local bypass --- */
+
+// Локальный обход DPI — это ciadpi из byedpi: программа поднимает SOCKS5 на
+// 127.0.0.1 и запутывает рукопожатие так, что DPI пропускает YouTube.
+// Для Сквозняк это обычный SOCKS5-прокси, только свой: не зависит от чужих
+// списков, не делит полосу и не отдаёт трафик постороннему оператору.
+// Поэтому он проверяется той же двойной пробой и идёт головой цепочки,
+// а пул публичных прокси остаётся резервом в PAC.
+
+function localPort(settings) {
+  const p = Number(settings && settings.localPort);
+  return Number.isInteger(p) && p >= 1 && p <= 65535 ? p : LOCAL_PORT;
+}
+
+function localAddr(settings) {
+  return `${LOCAL_HOST}:${localPort(settings)}`;
+}
+
+function localEntry(settings) {
+  return `socks5://${localAddr(settings)}`;
+}
+
+function localWanted(settings) {
+  return !settings || settings.localBypass !== false;
+}
+
+function isLocalEntry(entry, settings) {
+  return !!entry && String(entry) === localEntry(settings);
+}
+
+async function getLocalHealth() {
+  const { [LOCAL_KEY]: health } = await chrome.storage.local.get([LOCAL_KEY]);
+  if (!health || Date.now() - (health.ts || 0) > LOCAL_TTL_MS) return null;
+  return health;
+}
+
+async function saveLocalHealth(patch) {
+  const health = { ts: Date.now(), ...patch };
+  await chrome.storage.local.set({ [LOCAL_KEY]: health });
+  return health;
+}
+
+// force=false — взять свежий кеш: вотчдогу этого достаточно.
+async function probeLocal(settings, { force = false } = {}) {
+  if (!localWanted(settings)) return null;
+  if (!force) {
+    const cached = await getLocalHealth();
+    if (cached) return cached;
+  }
+
+  const entry = localEntry(settings);
+  try {
+    const probe = await probeEntry(entry, [], targetDomains(settings));
+    await log("local-ok", `${stripProto(entry)}: ${probe.ms} мс`);
+    const health = await saveLocalHealth({
+      ok: true,
+      addr: stripProto(entry),
+      ms: probe.ms,
+      vms: probe.vms,
+      pop: probe.pop || "",
+      error: "",
+    });
+    return { ...health, probed: true };
+  } catch (err) {
+    // прокси-настройки забрало другое расширение — это не «порт закрыт»,
+    // а конфликт: пусть вызывающий покажет его как конфликт
+    if (String(err && err.message) === "CONFLICT") throw err;
+    const error = String((err && err.message) || err).slice(0, 120);
+    const health = await saveLocalHealth({ ok: false, addr: stripProto(entry), ms: 0, vms: 0, error });
+    return { ...health, probed: true };
+  }
 }
 
 /* ------------------------------------------------------------------ pac --- */
@@ -207,6 +296,14 @@ function pacForProbe(entry, currentChain, domains, extraHost) {
   if (${condOf(domains)}) { return '${rest}'; }
   return 'DIRECT';
 }`;
+}
+
+// Разбор PAC обратно в цепочку (после перезапуска браузера): схему терять
+// нельзя, иначе SOCKS5-голова превратится в «HTTP-прокси».
+function chainFromPac(data) {
+  return [...String(data || "").matchAll(/(PROXY|SOCKS5) ([^;']+)/g)].map((m) =>
+    m[1] === "SOCKS5" ? `socks5://${m[2].trim()}` : m[2].trim()
+  );
 }
 
 async function currentProxyData() {
@@ -307,7 +404,8 @@ async function bumpFails(addr) {
 // Цепочка одного протокола; при preferSocks — сначала SOCKS5.
 function chainFrom(pool, settings) {
   if (!pool.length) return [];
-  let src = pool.slice();
+  // от лучшего к худшему: getPool уже сортирует, но полагаться на это не будем
+  let src = pool.slice().sort((a, b) => scoreOf(a) - scoreOf(b));
   if (settings && settings.preferSocks) {
     const socks = src.filter((x) => (x.proto || "http") === "socks5");
     if (socks.length) src = [...socks, ...src.filter((x) => (x.proto || "http") !== "socks5")];
@@ -318,6 +416,18 @@ function chainFrom(pool, settings) {
   const head = use[0];
   const same = use.filter((x) => (x.proto || "http") === (head.proto || "http")).slice(0, CHAIN_MAX);
   return same.map((x) => withProto(x.proto || "http", x.addr));
+}
+
+// Голова — локальный обход, хвост — лучшие прокси пула. Chrome переходит к
+// следующему элементу только когда соединение с предыдущим не установилось:
+// закрытый порт 127.0.0.1 отдаёт отказ мгновенно, так что резерв подхватится
+// без паузы. Если же ciadpi запущен, но перестал пробивать DPI, соединение
+// устанавливается и проба уже наша — ею занимается вотчдог.
+function chainWithLocal(pool, settings, local) {
+  const tail = chainFrom(pool, settings);
+  if (!local || !local.ok || !localWanted(settings)) return tail;
+  const head = localEntry(settings);
+  return [head, ...tail.filter((e) => e !== head)].slice(0, CHAIN_MAX);
 }
 
 /* ----------------------------------------------------------------- dead --- */
@@ -610,6 +720,29 @@ async function activate(chain, pool, { openTab = false } = {}) {
   return getState();
 }
 
+async function activateLocal(settings, health, pool, { openTab = false } = {}) {
+  const entry = localEntry(settings);
+  const chain = chainWithLocal(pool, settings, health);
+  await setChain(chain);
+  await chrome.storage.local.remove(WANT_KEY);
+  const backup = chain.length - 1;
+  const ms = Math.round(health.ms || 0);
+  await setState({
+    phase: "on",
+    source: "local",
+    message: `Включено — локальный обход ${localAddr(settings)} (${ms} мс)${backup ? ` · резерв: ${backup} прокси` : ""}`,
+    proxy: stripProto(entry),
+    chain,
+    latency: health.ms,
+    vms: health.vms,
+    mbps: 0,
+    pop: health.pop || "",
+  });
+  chrome.alarms.create("tick", { periodInMinutes: 1 });
+  if (openTab) await openTarget();
+  return getState();
+}
+
 /* ----------------------------------------------------------------- flow --- */
 
 async function enable({ openTab = true } = {}) {
@@ -646,7 +779,22 @@ async function enable({ openTab = true } = {}) {
       }
     }
 
-    // 1) быстрый путь по пулу
+    // 1) локальный обход DPI — свой канал, он всегда впереди пула
+    if (localWanted(settings)) {
+      await setState({ phase: "probing", message: "Проверяю локальный обход…" });
+      let local = null;
+      try {
+        local = await probeLocal(settings, { force: true });
+      } catch (err) {
+        if (String(err && err.message) === "CONFLICT") return blockedState();
+        throw err;
+      }
+      if (local && local.ok) {
+        return await activateLocal(settings, local, await getPool(), { openTab });
+      }
+    }
+
+    // 2) быстрый путь по пулу
     let pool = await getPool();
     for (let attempt = 0; attempt < Math.min(pool.length, CHAIN_MAX); attempt++) {
       const chain = chainFrom(pool, settings);
@@ -663,7 +811,7 @@ async function enable({ openTab = true } = {}) {
       }
     }
 
-    // 2) пул пуст — ищем и включаемся, как только найдётся
+    // 3) пул пуст — ищем и включаемся, как только найдётся
     await setState({ phase: "probing", message: "Ищу прокси…" });
     await chrome.storage.local.set({ [WANT_KEY]: { tab: !!openTab, ts: Date.now() } });
 
@@ -843,47 +991,125 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (busy) return;
 
   const settings = await getSettings();
-  const { [AUTOSCAN_KEY]: autoscanRaw, [WANT_KEY]: want } = await chrome.storage.local.get([
+  const { [AUTOSCAN_KEY]: autoscanRaw, [WANT_KEY]: want, [PIN_KEY]: pinned } = await chrome.storage.local.get([
     AUTOSCAN_KEY,
     WANT_KEY,
+    PIN_KEY,
   ]);
   const autoscan = autoscanRaw !== false;
 
   const st = await getState();
   const chain = st.phase === "on" ? (st.chain && st.chain.length ? st.chain : st.proxy ? [st.proxy] : []) : [];
+  const headIsLocal = chain.length > 0 && isLocalEntry(chain[0], settings);
+
+  // 0) локальный обход выключили в настройках — уводим трафик в пул
+  if (st.phase === "on" && headIsLocal && !localWanted(settings)) {
+    const pool = await getPool();
+    const next = chainFrom(pool, settings);
+    if (next.length) {
+      await setChain(next);
+      await setState({
+        phase: "on",
+        message: `Локальный обход выключен — ${next.map(stripProto).join(" → ")}`,
+        proxy: stripProto(next[0]),
+        chain: next,
+        latency: pool[0].ms,
+        vms: pool[0].vms,
+        mbps: pool[0].mbps,
+        pop: pool[0].pop || "",
+      });
+      return;
+    }
+  }
 
   // 1) жива ли голова цепочки (двойная проба)
   if (st.phase === "on" && chain.length) {
     try {
-      await probeEntry(chain[0], chain.slice(1), targetDomains(settings));
+      // для локальной головы «остальное» — это та же цепочка: во время пробы
+      // трафик вкладки должен остаться на рабочем канале, а не уехать в резерв
+      const probe = await probeEntry(chain[0], headIsLocal ? chain : chain.slice(1), targetDomains(settings));
+      if (headIsLocal) {
+        await saveLocalHealth({
+          ok: true,
+          addr: stripProto(chain[0]),
+          ms: probe.ms,
+          vms: probe.vms,
+          pop: probe.pop || "",
+          error: "",
+        });
+        // проба ходит через кандидата, а рабочий PAC должен снова смотреть
+        // в цепочку целиком — иначе панель на минуту уедет в резерв/DIRECT
+        await setChain(chain);
+      }
     } catch (e) {
-      await bumpFails(stripProto(chain[0]));
-      await markDead(stripProto(chain[0]));
-      await log("head-dead", `${stripProto(chain[0])}: ${e && e.message}`);
+      if (String(e && e.message) === "CONFLICT") return blockedState();
+      const headAddr = stripProto(chain[0]);
+      if (headIsLocal) {
+        await saveLocalHealth({ ok: false, addr: headAddr, ms: 0, vms: 0, error: "проба не прошла" });
+        await log("local-dead", `${headAddr}: ${e && e.message}`);
+      } else {
+        await bumpFails(headAddr);
+        await markDead(headAddr);
+        await log("head-dead", `${headAddr}: ${e && e.message}`);
+      }
       const pool = await getPool();
-      if (pool.length) {
-        const next = chainFrom(pool, settings);
-        if (next.length) {
-          await setChain(next);
-          await setState({
-            phase: "on",
-            message: `Переключился на ${next.map(stripProto).join(" → ")}`,
-            proxy: stripProto(next[0]),
-            chain: next,
-            latency: pool[0].ms,
-            vms: pool[0].vms,
-          });
-          return;
-        }
+      // локальный только что провалился — в этом тике его больше не предлагаем
+      const local = !headIsLocal && localWanted(settings) ? await getLocalHealth() : null;
+      const next = chainWithLocal(pool, settings, local);
+      if (next.length) {
+        const best = pool.find((x) => x.addr === stripProto(next[0])) || pool[0] || {};
+        await setChain(next);
+        await setState({
+          phase: "on",
+          message: `Переключился на ${next.map(stripProto).join(" → ")}`,
+          proxy: stripProto(next[0]),
+          chain: next,
+          latency: best.ms,
+          vms: best.vms,
+          mbps: best.mbps,
+          pop: best.pop || "",
+        });
+        return;
       }
       await setState({ phase: "probing", message: "Прокси отвалились, ищу новые…" });
       return;
     }
   }
 
+  // 2) локальный обход поднялся позже — переключаемся на него, если прокси
+  //    не выбран вручную. Кеш 90 с: чаще пробовать смысла нет.
+  if (st.phase === "on" && chain.length && !headIsLocal && !pinned && localWanted(settings)) {
+    let local = null;
+    try {
+      local = await probeLocal(settings);
+    } catch {
+      return; // конфликт прокси-настроек уже показан в onChange
+    }
+    if (local && local.ok) {
+      const pool = await getPool();
+      const next = chainWithLocal(pool, settings, local);
+      if (next.length) {
+        await setChain(next);
+        await setState({
+          phase: "on",
+          source: "local",
+          message: `Переключился на локальный обход ${localAddr(settings)} (${Math.round(local.ms)} мс)`,
+          proxy: stripProto(next[0]),
+          chain: next,
+          latency: local.ms,
+          vms: local.vms,
+          pop: local.pop || "",
+        });
+        return;
+      }
+    }
+    // проба временно уводила служебные хосты в 127.0.0.1 — возвращаем PAC
+    if (local && local.probed) await setChain(chain);
+  }
+
   if (!autoscan) return;
 
-  // 2) добор пула
+  // 3) добор пула
   const pool = await getPool();
   if (pool.length >= settings.poolTarget && !want) return;
 
@@ -952,8 +1178,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 chrome.runtime.onStartup.addListener(async () => {
   const { data, level } = await currentProxyData();
   if (data.includes(MARKER_TAG) && level !== "controlled_by_other_extensions") {
-    const m = data.match(/(?:PROXY|SOCKS5) ([^;']+)/);
-    await setState({ phase: "on", message: "Включено", proxy: m ? m[1].trim() : "", chain: [] });
+    // Разбираем PAC целиком: схему терять нельзя, иначе SOCKS5-голова
+    // превратится в «HTTP-прокси» и вотчдог выбросит рабочий канал.
+    const chain = chainFromPac(data);
+    await setState({ phase: "on", message: "Включено", proxy: chain.length ? stripProto(chain[0]) : "", chain });
   } else {
     await clearProxy();
     await setState({ phase: "off", message: "Выключено" });
@@ -984,6 +1212,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       else if (msg && msg.type === "select") sendResponse(await select(msg.addr));
       else if (msg && msg.type === "auto") sendResponse(await autoMode());
       else if (msg && msg.type === "diag") sendResponse(await diagnostics());
+      else if (msg && msg.type === "local") sendResponse(await localCheck(msg.force !== false));
       else if (msg && msg.type === "reset") sendResponse(await resetAll());
       else sendResponse(await getState());
     } catch (e) {
@@ -994,11 +1223,20 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   return true;
 });
 
+async function localCheck(force = true) {
+  const settings = await getSettings();
+  const base = { enabled: localWanted(settings), addr: localAddr(settings) };
+  if (!base.enabled) return { ...base, ok: false };
+  const health = await probeLocal(settings, { force });
+  return { ...base, ...(health || {}) };
+}
+
 async function diagnostics() {
   const settings = await getSettings();
   const pool = await getPool();
   const dead = await getDead();
   const st = await getState();
+  const localHealth = await getLocalHealth();
   const { [DIAG_KEY]: diag, [AUTOSCAN_KEY]: autoscan } = await chrome.storage.local.get([DIAG_KEY, AUTOSCAN_KEY]);
   const { data, level } = await currentProxyData();
   return {
@@ -1008,6 +1246,12 @@ async function diagnostics() {
     pool: pool.length,
     dead: Object.keys(dead).length,
     chain: st.chain || [],
+    local: {
+      enabled: localWanted(settings),
+      addr: localAddr(settings),
+      inChain: (st.chain || []).some((e) => isLocalEntry(e, settings)),
+      health: localHealth,
+    },
     settings: { ...settings, autoscan: autoscan !== false },
     log: Array.isArray(diag) ? diag.slice(-12).reverse() : [],
     version: chrome.runtime.getManifest().version,
@@ -1016,7 +1260,7 @@ async function diagnostics() {
 
 async function resetAll() {
   await clearProxy();
-  await chrome.storage.local.remove([POOL_KEY, DEAD_KEY, LIST_KEY, PIN_KEY, WANT_KEY, CAND_KEY, SCAN_KEY, STATE_KEY]);
+  await chrome.storage.local.remove([POOL_KEY, DEAD_KEY, LIST_KEY, PIN_KEY, WANT_KEY, CAND_KEY, SCAN_KEY, STATE_KEY, LOCAL_KEY]);
   await setState({ phase: "off", message: "Выключено" });
   return getState();
 }

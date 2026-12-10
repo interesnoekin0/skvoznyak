@@ -2,61 +2,50 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <title>Veil</title>
+    <title>Сквозняк</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body data-phase="off">
-    <header class="top">
-      <div class="brand">
-        <span class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 6.5 12 19l8-12.5" />
-          </svg>
-        </span>
-        <div class="brand-text">
-          <h1>Veil</h1>
-          <p id="poolinfo">обход блокировок YouTube</p>
-        </div>
-      </div>
-      <span id="pill" class="pill"><i></i><span id="pilltext">Выкл</span></span>
+    <header class="masthead">
+      <span class="slit" aria-hidden="true"></span>
+      <h1>Сквозняк</h1>
     </header>
 
-    <button id="unblock" class="primary" type="button">
-      <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
-        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-      </svg>
-      <span id="unblocklabel">Разблокировать</span>
-    </button>
+    <div id="pill" class="statebar">
+      <span id="pilltext">Выкл</span>
+      <span id="poolinfo">обход блокировок YouTube</span>
+    </div>
 
     <div id="status" class="status">Выключено</div>
     <pre id="details" class="details" hidden></pre>
+    <div id="scaninfo" class="scaninfo" hidden></div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Прокси и пинг</h2>
-        <button id="scan" class="ghost" type="button">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 1 1-2.6-6.4"></path>
-            <path d="M21 3v6h-6"></path>
-          </svg>
-          Проверить
-        </button>
-      </div>
+    <div class="thead">
+      <span>№</span>
+      <span>канал</span>
+      <span>пинг</span>
+      <span></span>
+    </div>
+    <div id="list" class="list"></div>
 
-      <div id="scaninfo" class="scaninfo" hidden></div>
-      <div id="list" class="list"></div>
-    </section>
-
-    <footer class="foot">
-      <label class="switch" for="autoscan">
-        <input type="checkbox" id="autoscan" />
-        <span class="track"><span class="thumb"></span></span>
-        <span class="switch-text">Автопоиск</span>
-      </label>
-      <div class="foot-links">
-        <button id="help" class="link" type="button">Диагностика</button>
-        <button id="settings" class="link" type="button">Настройки</button>
+    <footer class="bar">
+      <button id="unblock" class="primary" type="button">
+        <span id="unblocklabel">Разблокировать</span>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <path d="M4 12h15"></path>
+          <path d="M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+      <div class="barrow">
+        <label class="check">
+          <input type="checkbox" id="autoscan" />
+          <span>Автопоиск</span>
+        </label>
+        <div class="links">
+          <button id="scan" class="link" type="button">Обновить</button>
+          <button id="help" class="link" type="button">Диагностика</button>
+          <button id="settings" class="link" type="button">Настройки</button>
+        </div>
       </div>
     </footer>
 
