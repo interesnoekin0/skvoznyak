@@ -23,7 +23,7 @@ echo Остановить - Ctrl+C или закрыть окно.
 echo.
 
 :run
-"%EXE%" -i 127.0.0.1 -p %PORT% --split 1+s --disorder 3+s
+"%EXE%" -i 127.0.0.1 -p %PORT% --oob 3+s
 echo.
 echo   ciadpi завершился. Перезапуск через 3 секунды, Ctrl+C - выход.
 timeout /t 3 /nobreak >nul

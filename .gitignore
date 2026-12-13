@@ -17,3 +17,6 @@ build/
 
 # node (на случай скриптов проверки)
 node_modules/
+
+# бинарник обхода DPI ставится локально, в репозиторий не идёт
+tools/local-bypass/ciadpi.exe
